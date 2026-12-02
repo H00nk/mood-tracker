@@ -1,0 +1,12 @@
+{
+  "name": "mood-tracker-server",
+  "version": "1.0.0",
+  "description": "Локальний сервер для трекера настрою: роздає застосунок і віддає JSON з демо-записами",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}

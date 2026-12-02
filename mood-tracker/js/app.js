@@ -800,23 +800,23 @@ async function initStorage() {
 const storageReady = initStorage();
 
 // ---------------------------------------------------------------------------
-// Практична №9: клієнт для API (fetch). Варіант 3: тестові дані JSONPlaceholder.
+// Практична №9: клієнт для API (fetch). Варіант 3.
+// Практична №14: замість зовнішнього JSONPlaceholder запит іде на власний Node.js-сервер
+// (папка server/): GET /api/mood-entries?limit=N повертає останні N демо-записів настрою
+// у вигляді [{ id, date, mood, note }] - у тій самій формі, що й записи в IndexedDB.
 // ---------------------------------------------------------------------------
 
-// Публічний безкоштовний API без ключа: https://jsonplaceholder.typicode.com
-// Відповідь - масив коментарів [{postId, id, name, email, body}], які трактуємо
-// як записи настрою: name - заголовок запису, body - текст нотатки.
-const API_URL = 'https://jsonplaceholder.typicode.com/comments?postId=1';
+// Якщо сторінку віддає сам Node-сервер (порт 3000) - достатньо відносної адреси '/api/...'.
+// Якщо файл відкрито напряму (file://) або через інший сервер (наприклад, Live Server),
+// звертаємось до сервера за повною адресою; він дозволяє такі запити заголовком CORS.
+const API_BASE = location.port === '3000' ? '' : 'http://localhost:3000';
+
+// Скільки останніх записів показувати (вибір у списку #api-limit; query-параметр limit).
+const apiLimitSelect = document.querySelector('#api-limit');
+const buildApiUrl = () => `${API_BASE}/api/mood-entries?limit=${apiLimitSelect.value}`;
 
 // Повідомлення для користувача (технічний текст помилки йде лише в консоль).
-const API_ERROR_MESSAGE = 'Записи тимчасово недоступні';
-
-// Адаптує поля відповіді API до формату, який приймає renderMoodHistory.
-const commentToRecord = comment => ({
-    title: comment.name,
-    note: comment.body,
-    email: comment.email
-});
+const API_ERROR_MESSAGE = 'Записи тимчасово недоступні. Перевірте, чи запущено локальний сервер: у теці server виконайте npm start.';
 
 // Стан завантаження: показує текст «Завантаження…» і блокує кнопку «Оновити».
 function showLoading(isLoading) {
@@ -831,7 +831,7 @@ function showError(message) {
     apiError.hidden = message === '';
 }
 
-// Запит до API: https://jsonplaceholder.typicode.com/comments?postId=1
+// Запит до власного сервера: GET /api/mood-entries?limit=N
 // 1) вмикає індикатор завантаження; 2) fetch і очікування відповіді; 3) перевірка
 // response.ok (fetch не вважає 404/500 помилкою, тому кидаємо виняток вручну);
 // 4) розбір JSON і рендер списку; 5) у catch - зрозуміле повідомлення на сторінці
@@ -841,13 +841,13 @@ async function loadData() {
     showLoading(true);
     showError('');
     try {
-        const response = await fetch(API_URL);
+        const response = await fetch(buildApiUrl());
         if (!response.ok) {
             throw new Error(`Сервер відповів кодом ${response.status}`);
         }
         const data = await response.json();
         console.log(data);   // перевірка структури відповіді (крок 5)
-        renderMoodHistory(data.map(commentToRecord), apiList);
+        renderMoodHistory(data, apiList);   // записи сервера мають ту саму форму, що й у базі
     } catch (error) {
         apiList.innerHTML = '';   // не показуємо застарілі записи поруч із помилкою
         showError(API_ERROR_MESSAGE);
@@ -857,8 +857,9 @@ async function loadData() {
     }
 }
 
-// Кнопка «Оновити» повторює запит без перезавантаження сторінки.
+// Кнопка «Оновити» повторює запит без перезавантаження сторінки; зміна ліміту теж.
 refreshButton.addEventListener('click', loadData);
+apiLimitSelect.addEventListener('change', loadData);
 
 loadData();   // перше завантаження списку при відкритті сторінки
 

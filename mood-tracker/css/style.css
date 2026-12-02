@@ -383,7 +383,8 @@ footer p {
    Практична робота №12 - варіант 3: Canvas-графік настрою
    ========================================================================== */
 
-.chart-controls {
+.chart-controls,
+.api-controls {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -391,7 +392,8 @@ footer p {
     margin-bottom: 1rem;
 }
 
-.chart-controls select {
+.chart-controls select,
+.api-controls select {
     font-family: inherit;
     font-size: var(--fs-base);
     min-height: 44px;
@@ -402,7 +404,8 @@ footer p {
     border-radius: 12px;
 }
 
-.chart-controls select:focus-visible {
+.chart-controls select:focus-visible,
+.api-controls select:focus-visible {
     outline: 3px solid var(--primary);
     outline-offset: 2px;
 }
@@ -538,4 +541,9 @@ header nav a[aria-current="page"] {
 /* заголовок «сторінки» отримує фокус програмно після переходу - рамка тут зайва */
 #app h2:focus {
     outline: none;
+}
+
+/* кнопка «Оновити» стоїть у рядку з вибором ліміту: власний нижній відступ тут не потрібен */
+.api-controls #refresh-btn {
+    margin-bottom: 0;
 }

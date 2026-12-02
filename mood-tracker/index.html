@@ -142,9 +142,17 @@
         <section id="view-server" data-view>
             <h2>Записи з сервера</h2>
 
-            <p class="section-hint">Тестові дані JSONPlaceholder: name - заголовок запису, body - текст нотатки.</p>
+            <p class="section-hint">Демо-записи настрою з локального Node.js-сервера: GET /api/mood-entries?limit=N повертає останні N записів.</p>
 
-            <button type="button" id="refresh-btn">Оновити</button>
+            <div class="api-controls">
+                <label for="api-limit">Показати останніх записів:</label>
+                <select id="api-limit" name="api-limit">
+                    <option value="3">3</option>
+                    <option value="5" selected>5</option>
+                    <option value="8">8</option>
+                </select>
+                <button type="button" id="refresh-btn">Оновити</button>
+            </div>
 
             <p class="api-status" id="api-status" role="status" hidden>Завантаження…</p>
             <p class="api-error" id="api-error" role="alert" hidden></p>
