@@ -17,13 +17,30 @@
 
     <header>
         <h1>Трекер настрою</h1>
+
+        <!-- Практична №13: посилання меню - клієнтські (атрибут data-link перехоплює js/app.js);
+             href із # працює і без JS, і при відкритті файлу напряму (file://) -->
+        <nav aria-label="Основне меню">
+            <a href="#/" data-link>Додати запис</a>
+            <a href="#/history" data-link>Історія</a>
+            <a href="#/stats" data-link>Статистика</a>
+            <a href="#/server" data-link>З сервера</a>
+        </nav>
     </header>
 
 <div class="layout">
 
     <main>
 
-        <section>
+        <p class="storage-error" id="storage-error" role="alert" hidden></p>
+
+        <!-- Єдиний контейнер, куди роутер рендерить «сторінки» -->
+        <div id="app"></div>
+
+        <!-- Склад «сторінок» (практична №13): роутер переносить потрібні секції в #app і
+             повертає назад. Самі вузли не знищуються, тому введений у форму текст не губиться. -->
+        <div id="view-store" hidden>
+        <section id="view-home" data-view>
             <h2>Відмітити настрій</h2>
 
             <form id="mood-form">
@@ -57,11 +74,8 @@
                 <li class="mood-scale__item mood--angry"><span class="swatch" aria-hidden="true"></span>1 - Злий</li>
             </ul>
         </section>
-
-        <section>
+        <section id="view-history" data-view>
             <h2>Історія записів</h2>
-
-            <p class="storage-error" id="storage-error" role="alert" hidden></p>
             <p class="empty-state" id="empty-state" hidden>Записів ще немає. Додайте перший запис за формою вище.</p>
 
         <div class="cards" id="mood-history">
@@ -84,8 +98,25 @@
         </div>
 
         </section>
+        <section id="view-stats" data-view>
+            <h2>Статистика настрою</h2>
 
-        <section>
+            <p class="section-hint">Середнє значення настрою за вибраний період (за замовчуванням - увесь час, за який є записи).</p>
+
+            <div class="stats-controls">
+                <div class="field">
+                    <label for="stats-from">Від:</label>
+                    <input type="date" id="stats-from" name="stats-from">
+                </div>
+                <div class="field">
+                    <label for="stats-to">До:</label>
+                    <input type="date" id="stats-to" name="stats-to">
+                </div>
+            </div>
+
+            <p class="stats-result" id="stats-result" role="status" aria-live="polite">Записів ще немає.</p>
+        </section>
+        <section id="view-chart" data-view>
             <h2>Динаміка настрою</h2>
 
             <p class="section-hint">Лінійний графік за останніми записами з бази: по осі Y - настрій від 1 до 5, по осі X - дата запису.</p>
@@ -108,8 +139,7 @@
             </div>
             <p class="chart-info" id="chart-info" aria-live="polite">Наведіть курсор на точку, щоб побачити запис.</p>
         </section>
-
-        <section>
+        <section id="view-server" data-view>
             <h2>Записи з сервера</h2>
 
             <p class="section-hint">Тестові дані JSONPlaceholder: name - заголовок запису, body - текст нотатки.</p>
@@ -121,6 +151,21 @@
 
             <div class="cards" id="api-list" aria-live="polite"></div>
         </section>
+        <section id="view-detail" data-view>
+            <h2>Запис настрою</h2>
+
+            <div class="cards cards--single" id="detail-card" aria-live="polite"></div>
+
+            <p class="back-link"><a href="#/history" data-link>&larr; До історії</a></p>
+        </section>
+        <section id="view-not-found" data-view>
+            <h2>Сторінку не знайдено</h2>
+
+            <p>Такої адреси в застосунку немає: <code id="not-found-path"></code></p>
+
+            <p class="back-link"><a href="#/" data-link>На головну</a></p>
+        </section>
+        </div>
 
     </main>
 
