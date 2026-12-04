@@ -7,9 +7,18 @@
 
     <title>Трекер настрою</title>
 
+    <!-- Практична №15: Content-Security-Policy. Інлайнові скрипти й обробники (onerror=...) заборонені,
+         тож навіть якщо XSS-рядок колись потрапить у розмітку, виконати його браузер не дозволить.
+         'unsafe-eval' потрібен лише глобальній збірці Vue, яка компілює шаблони компонента у браузері.
+         connect-src містить localhost:3000 для запитів до локального сервера з Live Server. -->
+    <meta http-equiv="Content-Security-Policy"
+          content="default-src 'self'; script-src 'self' https://unpkg.com 'unsafe-eval'; style-src 'self'; img-src 'self' data:; connect-src 'self' http://localhost:3000 http://127.0.0.1:3000; object-src 'none'; base-uri 'none'; form-action 'self'">
+
     <link rel="stylesheet" href="css/style.css">
-    <!-- Vue 3, глобальна збірка з CDN (практична 10); має стояти перед js/app.js -->
-    <script src="https://unpkg.com/vue@3/dist/vue.global.js" defer></script>
+    <!-- Vue 3, глобальна збірка з CDN (практична 10); має стояти перед js/app.js.
+         Практична №15: версію зафіксовано (раніше vue@3 - «будь-яка остання»), щоб CDN не міг
+         непомітно підмінити код іншою версією. -->
+    <script src="https://unpkg.com/vue@3.5.13/dist/vue.global.js" defer></script>
     <script src="js/app.js" defer></script>
 </head>
 

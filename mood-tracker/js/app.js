@@ -559,13 +559,18 @@ const LEGACY_KEY = 'moodRecords';
 const MIGRATED_KEY = 'migrated';
 
 // Запис має вигляд {id, date, mood, note}. Дані в сховищі може змінити хто завгодно
-// (DevTools, стара версія застосунку), тому форму кожного елемента перевіряємо.
+// (DevTools, стара версія застосунку, інший скрипт на сторінці), тому форму кожного запису
+// перевіряємо за всіма полями (практична №15). Те, що не пройшло перевірку, не показуємо.
+const NOTE_MAX_LENGTH = 200;                       // так само, як maxlength поля «Примітка»
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
 function isValidRecord(record) {
     return record !== null && typeof record === 'object'
         && (record.id === undefined || Number.isInteger(record.id))
-        && typeof record.date === 'string'
+        && typeof record.date === 'string' && DATE_PATTERN.test(record.date)
+        && !Number.isNaN(new Date(record.date).getTime())
         && Number.isInteger(record.mood) && record.mood >= 1 && record.mood <= 5
-        && typeof record.note === 'string';
+        && typeof record.note === 'string' && record.note.length <= NOTE_MAX_LENGTH;
 }
 
 // Читає масив записів. JSON.parse кидає виняток на пошкодженому рядку, тому виклик
@@ -671,7 +676,8 @@ async function getAllItems() {
     return new Promise((resolve, reject) => {
         const tx = db.transaction(STORE_NAME, 'readonly');
         const request = tx.objectStore(STORE_NAME).getAll();
-        request.onsuccess = () => resolve(request.result);
+        // Практична №15: у сторінку потрапляють лише записи правильної форми (isValidRecord).
+        request.onsuccess = () => resolve(request.result.filter(isValidRecord));
         request.onerror = () => reject(request.error);
     });
 }
@@ -683,7 +689,8 @@ async function getItem(id) {
     return new Promise((resolve, reject) => {
         const tx = db.transaction(STORE_NAME, 'readonly');
         const request = tx.objectStore(STORE_NAME).get(id);
-        request.onsuccess = () => resolve(request.result);
+        // Пошкоджений запис вважаємо відсутнім: сторінка деталей покаже «не знайдено».
+        request.onsuccess = () => resolve(isValidRecord(request.result) ? request.result : undefined);
         request.onerror = () => reject(request.error);
     });
 }
@@ -847,7 +854,16 @@ async function loadData() {
         }
         const data = await response.json();
         console.log(data);   // перевірка структури відповіді (крок 5)
-        renderMoodHistory(data, apiList);   // записи сервера мають ту саму форму, що й у базі
+        // Практична №15: відповідь сервера теж недовірена. Це має бути масив, а записи з
+        // неправильною формою (mood поза 1-5, не дата, довга примітка) на сторінку не потрапляють.
+        if (!Array.isArray(data)) {
+            throw new Error('Сервер повернув не масив записів');
+        }
+        const valid = data.filter(isValidRecord);
+        if (valid.length < data.length) {
+            console.warn(`Відхилено записів сервера з неправильною формою: ${data.length - valid.length}`);
+        }
+        renderMoodHistory(valid, apiList);   // записи сервера мають ту саму форму, що й у базі
     } catch (error) {
         apiList.innerHTML = '';   // не показуємо застарілі записи поруч із помилкою
         showError(API_ERROR_MESSAGE);

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Демонстрація XSS: до і після</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <script src="xss-demo.js" defer></script>
+</head>
+<body>
+    <header>
+        <h1>Демонстрація XSS: до і після</h1>
+    </header>
+
+    <main>
+        <section>
+            <h2>Про цю сторінку</h2>
+            <p class="section-hint">Окрема навчальна сторінка (практична №15), не частина застосунку. Основний застосунок
+                записує примітку через textContent / інтерполяцію Vue, тому на ньому цей рядок безпечний.
+                Тут для порівняння відтворено небезпечний спосіб (innerHTML) і два виправлення.</p>
+
+            <div class="field">
+                <label for="payload">Тестовий рядок для поля «Примітка»:</label>
+                <input type="text" id="payload" value="&lt;img src=x onerror=&quot;alert('XSS')&quot;&gt;">
+            </div>
+        </section>
+
+        <section>
+            <h2>До: innerHTML без екранування</h2>
+            <p class="section-hint">card.innerHTML = `&lt;p&gt;${note}&lt;/p&gt;` - рядок стає розміткою, спрацьовує onerror.</p>
+            <button type="button" id="run-unsafe">Показати примітку (небезпечно)</button>
+            <div class="cards" id="out-unsafe" aria-live="polite"></div>
+        </section>
+
+        <section>
+            <h2>Після 1: createElement + textContent</h2>
+            <button type="button" id="run-text">Показати примітку (textContent)</button>
+            <div class="cards" id="out-text" aria-live="polite"></div>
+        </section>
+
+        <section>
+            <h2>Після 2: функція escapeHtml</h2>
+            <button type="button" id="run-escape">Показати примітку (escapeHtml)</button>
+            <div class="cards" id="out-escape" aria-live="polite"></div>
+        </section>
+    </main>
+</body>
+</html>

@@ -38,23 +38,36 @@ const MIME_TYPES = {
     '.txt': 'text/plain; charset=utf-8'
 };
 
+// Практична №15 (безпека). CORS: раніше стояло Access-Control-Allow-Origin: '*', тобто API
+// записів настрою (особисті дані) міг читати скрипт із будь-якого сайту, відкритого в браузері
+// на цьому ж комп'ютері. Тепер дозволено лише сторінки з localhost / 127.0.0.1 (будь-який порт,
+// щоб працював Live Server), а Vary: Origin не дає кешу віддати відповідь іншому origin.
+const LOCAL_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?$/;
+
+function corsHeaders(req) {
+    const origin = req.headers.origin;
+    return origin && LOCAL_ORIGIN.test(origin)
+        ? { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' }
+        : { Vary: 'Origin' };
+}
+
 // Надсилає відповідь. Для HEAD тіло не передається, але заголовки (зокрема довжина) ті самі.
 function send(req, res, status, contentType, body, extraHeaders = {}) {
     const payload = Buffer.from(body);
     res.writeHead(status, {
         'Content-Type': contentType,
         'Content-Length': payload.length,
+        'X-Content-Type-Options': 'nosniff',   // браузер не «вгадує» тип і не виконує JSON/текст як скрипт
         ...extraHeaders
     });
     res.end(req.method === 'HEAD' ? undefined : payload);
 }
 
 // Відповідь у форматі JSON: правильний Content-Type і статус-код (200, 400, 404, ...).
-// Заголовок Access-Control-Allow-Origin дозволяє звертатися до API й зі сторінки, відкритої
-// з іншого origin (файл напряму через file:// або Live Server на іншому порту).
+// CORS-заголовки додаються лише для дозволених локальних origin (див. corsHeaders вище).
 function sendJson(req, res, status, payload, extraHeaders = {}) {
     send(req, res, status, 'application/json; charset=utf-8', JSON.stringify(payload), {
-        'Access-Control-Allow-Origin': '*',
+        ...corsHeaders(req),
         'Cache-Control': 'no-store',
         ...extraHeaders
     });
@@ -131,7 +144,7 @@ const server = http.createServer(async (req, res) => {
 
         if (req.method === 'OPTIONS') {
             res.writeHead(204, {
-                'Access-Control-Allow-Origin': '*',
+                ...corsHeaders(req),
                 'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS'
             });
             return res.end();
